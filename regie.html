@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadow Tech PRO V3.2</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#0b1220 0%,#111827 50%,#1f2937 100%);color:#fff;margin:0;padding:0;min-height:100vh;overflow-x:hidden;user-select:none}
+.nav-header{background:rgba(17,24,39,0.95);backdrop-filter:blur(20px);padding:12px 16px;border-bottom:0.5px solid rgba(255,255,255,0.1)}
+.nav-title{font-size:17px;font-weight:600;text-align:center;margin:0;color:#fff}
+.nav-subtitle{font-size:13px;color:rgba(255,255,255,0.6);text-align:center;margin:2px 0 0 0;font-weight:400}
+.main-content{padding:0;background:linear-gradient(135deg,#0b1220 0%,#111827 50%,#1f2937 100%)}
+.native-card{background:rgba(17,24,39,0.8);margin:12px;border-radius:12px;overflow:hidden;border:0.5px solid rgba(255,255,255,0.1);box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+.card-header{padding:12px 16px 6px;border-bottom:0.5px solid rgba(255,255,255,0.1)}
+.card-title{font-size:15px;font-weight:600;color:#fff;margin:0;text-transform:uppercase;letter-spacing:0.5px}
+.card-content{padding:12px 16px}
+button{font-family:inherit;border:none;border-radius:10px;font-size:17px;font-weight:600;padding:12px;cursor:pointer;transition:all 0.15s ease;position:relative;overflow:hidden;min-height:44px;display:flex;align-items:center;justify-content:center}
+button:active{transform:scale(0.98);opacity:0.8}
+.btn-row{display:flex;gap:8px;margin-bottom:8px}
+.btn-row button{flex:1}
+.player{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 4px 15px rgba(37,99,235,0.4)}
+.banker{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;box-shadow:0 4px 15px rgba(220,38,38,0.4)}
+.end{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;box-shadow:0 4px 15px rgba(124,58,237,0.4)}
+.yellow{background:rgba(255,255,255,0.1);color:#facc15;border:0.5px solid rgba(255,255,255,0.2)}
+.undo,.reset{background:rgba(255,255,255,0.1);color:#facc15;border:0.5px solid rgba(255,255,255,0.2)}
+.pb{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;transition:transform 0.1s ease}
+.pbP{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 2px 8px rgba(37,99,235,0.4)}
+.pbB{background:linear-gradient(135deg,#dc2626,#b91c1c);box-shadow:0 2px 8px rgba(220,38,38,0.4)}
+.green{color:#22c55e;font-weight:700}
+.red{color:#dc2626;font-weight:700}
+.yellow-text{color:#eab308;font-weight:700}
+.small{font-size:12px;color:#9ca3af}
+.signal-display{background:rgba(255,255,255,0.05);border-radius:8px;padding:12px;text-align:center;border:0.5px solid rgba(255,255,255,0.1)}
+.signal-text{font-size:18px;font-weight:700;margin:0;text-transform:uppercase;letter-spacing:1px}
+.road-container{background:rgba(44,44,46,0.8);border-radius:8px;padding:8px}
+.road-display{display:flex;gap:6px;flex-wrap:wrap;min-height:40px;padding:6px;background:rgba(28,28,30,0.6);border-radius:6px}
+.history-table{font-size:12px;max-height:160px;overflow:auto;line-height:1.6}
+.info-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid rgba(255,255,255,0.05)}
+.info-label{color:rgba(255,255,255,0.6);font-size:13px}
+.info-value{font-weight:600;font-size:13px}
+</style>
+</head>
+<body>
+<div class="nav-header">
+<h1 class="nav-title">Shadow Tech PRO V3.2</h1>
+<p class="nav-subtitle">Advanced Pattern Recognition</p>
+</div>
+
+<div class="main-content">
+<div class="native-card">
+<div class="card-header"><h2 class="card-title">Final Prediction</h2></div>
+<div class="card-content">
+<div class="signal-display"><div class="signal-text" id="final"><span class="yellow-text">NO BET</span></div></div>
+<div class="info-row"><span class="info-label">Confidence</span><span class="info-value" id="conf">0%</span></div>
+<div class="info-row"><span class="info-label">Dyn Threshold</span><span class="info-value" id="dyn">55%</span></div>
+<div class="info-row"><span class="info-label">Bet Size</span><span class="info-value" id="betSize">0</span></div>
+<div class="info-row"><span class="info-label">PnL</span><span class="info-value" id="predPnL">0</span></div>
+<div class="info-row" style="border:none"><span class="info-label">Logic</span><span class="info-value small" id="logic">—</span></div>
+</div>
+</div>
+
+<div class="native-card">
+<div class="card-header"><h2 class="card-title">Last 10 Results</h2></div>
+<div class="card-content">
+<div class="road-container"><div class="road-display" id="road"></div></div>
+</div>
+</div>
+
+<div class="native-card">
+<div class="card-header"><h2 class="card-title">Controls</h2></div>
+<div class="card-content">
+<div class="btn-row"><button class="player">PLAYER</button><button class="banker">BANKER</button></div>
+<div class="btn-row"><button class="end">END SHOE</button></div>
+<div class="btn-row"><button class="undo">UNDO</button><button class="reset">RESET</button></div>
+</div>
+</div>
+
+<div class="native-card">
+<div class="card-header"><h2 class="card-title">Current Shoe</h2></div>
+<div class="card-content">
+<div class="info-row"><span class="info-label">Hands</span><span class="info-value" id="shHands">0</span></div>
+<div class="info-row"><span class="info-label">Bets</span><span class="info-value" id="shBets">0</span></div>
+<div class="info-row"><span class="info-label">Wins</span><span class="info-value green" id="shWins">0</span></div>
+<div class="info-row"><span class="info-label">Losses</span><span class="info-value red" id="shLosses">0</span></div>
+<div class="info-row"><span class="info-label">Win Rate</span><span class="info-value" id="shWinRate">0%</span></div>
+<div class="info-row"><span class="info-label">PnL</span><span class="info-value" id="shPnL">0</span></div>
+<div class="info-row"><span class="info-label">Bet Unit</span><span class="info-value" id="shUnit">0</span></div>
+<div class="info-row" style="border:none"><span class="info-label">Seq Index</span><span class="info-value" id="shIndex">0</span></div>
+</div>
+</div>
+
+<div class="native-card">
+<div class="card-header"><h2 class="card-title">Hand History</h2></div>
+<div class="card-content history-table" id="history"></div>
+</div>
+
+<div class="native-card">
+<div class="card-header"><h2 class="card-title">Multi-Shoe Report</h2></div>
+<div class="card-content">
+<div id="shoeReport" class="small"></div>
+<div class="info-row" style="border:none;margin-top:8px"><span class="info-label">Total PnL</span><span class="info-value" id="totalPnL">0</span></div>
+</div>
+</div>
+</div>
+
+<script>
+/* ===== STATE ===== */
+let shoe=[],hands=0,wins=0,losses=0,bets=0,pnl=0,nextBet=null;
+let betIndex=0,handHistory=[],patternMemory={},shoeReports=[];
+let undoStack=[],redoStack=[],totalPnL=0,shoeNo=1;
+const el=id=>document.getElementById(id);
+
+/* ===== BET SEQUENCE ===== */
+const betSeq=[1,1,2,2,3,3,4,4];
+
+/* ===== UTILS ===== */
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+
+/* ===== SNAPSHOT / RESTORE ===== */
+function snap() {
+    return JSON.stringify({shoe,hands,wins,losses,bets,pnl,nextBet,betIndex,handHistory,patternMemory,shoeReports,totalPnL,shoeNo});
+}
+function restore(snapShot) {
+    let s=JSON.parse(snapShot);
+    shoe=s.shoe; hands=s.hands; wins=s.wins; losses=s.losses; bets=s.bets; pnl=s.pnl;
+    nextBet=s.nextBet; betIndex=s.betIndex; handHistory=s.handHistory;
+    patternMemory=s.patternMemory; shoeReports=s.shoeReports; totalPnL=s.totalPnL; shoeNo=s.shoeNo;
+    analyze(); render(); renderShoes(); renderShoeReport();
+}
+function saveState() { undoStack.push(snap()); if(undoStack.length>100) undoStack.shift(); saveToStorage(); }
+
+/* ===== LOCALSTORAGE ===== */
+function saveToStorage(){
+    try{ localStorage.setItem('regieState',snap()); }catch(e){}
+}
+function loadFromStorage(){
+    try{
+        let saved=localStorage.getItem('regieState');
+        if(saved){ restore(saved); return true; }
+    }catch(e){}
+    return false;
+}
+
+/* ===== PATTERN FUNCTIONS ===== */
+function getSequences(len){ return shoe.length<len?[]:shoe.slice(-len).join(','); }
+function updatePatternMemory(len,prevSeq,next){
+    if(!patternMemory[len]) patternMemory[len]={};
+    if(!patternMemory[len][prevSeq]) patternMemory[len][prevSeq]={follow:0,fade:0};
+    if(next===prevSeq.split(',').at(-1)) patternMemory[len][prevSeq].follow++;
+    else patternMemory[len][prevSeq].fade++;
+}
+function getPatternConfidence(len,seq){
+    if(patternMemory[len] && patternMemory[len][seq]){
+        let f=patternMemory[len][seq].follow;
+        let fa=patternMemory[len][seq].fade;
+        let total=f+fa; return total?{follow:f/total,fade:fa/total}:null;
+    } return null;
+}
+
+/* ===== ANALYZE ===== */
+function analyze(){
+    if(!shoe.length){ noBet(); return; }
+    let bestConf={len:0,type:null,conf:0};
+    [3,4,5].forEach(len=>{
+        let seq=getSequences(len);
+        let c=getPatternConfidence(len,seq);
+        if(c){
+            let fConf=c.follow,faConf=c.fade;
+            if(fConf>bestConf.conf){ bestConf={len,type:'FOLLOW',conf:fConf,seq:seq}; }
+            if(faConf>bestConf.conf){ bestConf={len,type:'FADE',conf:faConf,seq:seq}; }
+        }
+    });
+
+    let dynT=clamp(50+(losses-wins)*1.5,50,75);
+    el("dyn").textContent=dynT+"%";
+
+    if(bestConf.conf*100>=dynT){
+        nextBet=bestConf.type==='FOLLOW'?shoe.at(-1):shoe.at(-1)==='P'?'B':'P';
+        el("final").innerHTML=`<span class="${nextBet==='P'?'green':'red'}">BET ${nextBet}</span>`;
+        el("logic").textContent=`Pattern ${bestConf.seq} -> ${bestConf.type} (${Math.round(bestConf.conf*100)}%)`;
+    }else{ noBet(); }
+    el("conf").textContent=Math.round(bestConf.conf*100)+"%";
+}
+
+/* ===== INPUT HAND ===== */
+function input(r){
+    saveState();
+    shoe.push(r); if(shoe.length>10) shoe.shift(); hands++;
+
+    if(nextBet){
+        bets++;
+        let u = betSeq[betIndex]||1;
+        if(nextBet===r){
+            wins++; pnl+=u;
+            betIndex = Math.max(0,betIndex-2);
+        }else{
+            losses++; pnl-=u;
+            betIndex = Math.min(betSeq.length-1, betIndex+1);
+        }
+    }
+    el("betSize").textContent = betSeq[betIndex] || 1;
+
+    [3,4,5].forEach(len=>{
+        if(shoe.length>len){
+            let seq=shoe.slice(-len-1,-1).join(',');
+            updatePatternMemory(len,seq,r);
+        }
+    });
+
+    handHistory.push({no:hands,result:r,bet:nextBet||"NO BET",pnl});
+    el("predPnL").textContent=pnl;
+    el("predPnL").className=pnl>=0?'info-value green':'info-value red';
+    analyze(); render(); renderShoeReport();
+}
+
+/* ===== RENDER ===== */
+function render(){
+    el("road").innerHTML=shoe.map(x=>`<div class="pb ${x==='P'?'pbP':'pbB'}">${x}</div>`).join("");
+    el("history").innerHTML=handHistory.slice().reverse().map(h=>{
+        let c=h.bet==="NO BET"?"yellow-text":h.bet===h.result?"green":"red";
+        return `<div class="${c}" style="padding:4px 0">#${h.no} ${h.result} | ${h.bet} | PnL ${h.pnl}</div>`;
+    }).join("");
+    el("totalPnL").textContent=totalPnL+pnl;
+    el("totalPnL").className=totalPnL+pnl>=0?'info-value green':'info-value red';
+}
+
+function renderShoeReport(){
+    el("shHands").textContent = hands;
+    el("shBets").textContent = bets;
+    el("shWins").textContent = wins;
+    el("shLosses").textContent = losses;
+    let winRate = bets>0?(wins/bets*100).toFixed(1):0;
+    el("shWinRate").textContent = winRate+"%";
+    el("shWinRate").className = winRate>=50?'info-value green':'info-value red';
+    el("shPnL").textContent = pnl;
+    el("shUnit").textContent = betSeq[betIndex] || 1;
+    el("shIndex").textContent = betIndex;
+}
+
+function noBet(){
+    nextBet=null;
+    el("final").innerHTML='<span class="yellow-text">NO BET</span>';
+    el("logic").textContent='LOW CONF - SKIP BET';
+    el("betSize").textContent='0';
+    el("predPnL").textContent=pnl;
+    el("predPnL").className=pnl>=0?'info-value green':'info-value red';
+}
+
+/* ===== MULTI SHOE ===== */
+function endShoe(){
+    if(!confirm('End current shoe and start new one?')) return;
+    shoeReports.push({shoe:shoeNo++,hands,bets,wins,losses,pnl});
+    totalPnL+=pnl;
+    shoe=[];hands=wins=losses=bets=pnl=0;
+    betIndex=0; handHistory=[]; patternMemory={};
+    analyze(); render(); renderShoes(); renderShoeReport();
+    saveToStorage();
+}
+
+function renderShoes(){
+    el("shoeReport").innerHTML=shoeReports.slice().reverse().map(s=>{
+        let c=s.pnl>=0?'green':'red';
+        return `<div class="${c}">Shoe ${s.shoe} | H:${s.hands} B:${s.bets} W:${s.wins} L:${s.losses} PnL:${s.pnl}</div>`;
+    }).join('');
+}
+
+/* ===== SOUND ===== */
+const sound=new Audio('button-click-289742.mp3');
+const play=()=>{sound.currentTime=0;sound.play().catch(()=>{});};
+
+/* ===== BUTTONS ===== */
+document.querySelector(".player").onclick=()=>{play();input('P');};
+document.querySelector(".banker").onclick=()=>{play();input('B');};
+document.querySelector(".undo").onclick=()=>{play();undo();};
+document.querySelector(".reset").onclick=()=>{play();reset();};
+document.querySelector(".end").onclick=()=>{play();endShoe();};
+
+/* ===== UNDO / RESET ===== */
+function undo(){
+    if(!undoStack.length) return;
+    redoStack.push(JSON.stringify({})); // placeholder
+    restore(undoStack.pop());
+}
+function reset(){
+    if(!confirm('Reset all data? This cannot be undone!')) return;
+    play();
+    shoe=[]; hands=wins=losses=bets=pnl=0; nextBet=null; betIndex=0;
+    handHistory=[]; patternMemory={}; shoeReports=[]; totalPnL=0; shoeNo=1;
+    undoStack=[]; redoStack=[];
+    el("final").innerHTML='<span class="yellow-text">NO BET</span>';
+    el("logic").textContent='—';
+    el("betSize").textContent='0';
+    el("conf").textContent='0%';
+    el("dyn").textContent='55%';
+    analyze(); render(); renderShoes(); renderShoeReport();
+    saveToStorage();
+}
+
+/* ===== INIT ===== */
+if(!loadFromStorage()){
+    analyze();
+    renderShoeReport();
+}
+</script>
+</body>
+</html>
